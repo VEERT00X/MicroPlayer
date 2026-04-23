@@ -1,0 +1,165 @@
+import './Dashboard.scss';
+import { useContext, useEffect, useState } from 'react';
+import { AuthToken } from '../App.tsx';
+
+import Search from './Search.tsx';
+import getDominantColor from '../func/getDominatColor.ts';
+
+import type { CurrentTrack } from '../types/Song.ts';
+
+// Icons
+import {
+    IconSettings, IconSearch, IconPlayerTrackNextFilled, IconPlayerTrackPrevFilled, IconPlayerPlayFilled,
+    IconLoader2, 
+ } from '@tabler/icons-react';
+
+const Dashboard = () => {
+    const token = useContext(AuthToken);
+    const [searchMode, setSearchMode] = useState(false);
+    const [currentTrack, setCurrentTrack] = useState<CurrentTrack | null>(null);
+    const [currentTrackLoading, setCurrentTrackLoading] = useState(true);
+    
+    const [bgColor, setBgColor] = useState<string>('#000');
+    
+
+    useEffect(() => {
+        if (currentTrack?.albumArtUrl) {
+            getDominantColor(currentTrack.albumArtUrl)
+                .then(setBgColor)
+                .catch(err => {
+                    console.error("Error getting dominant color:", err);
+                    setBgColor('#000');
+                });
+        } else {
+            setBgColor('#000');
+        }
+    }, [currentTrack?.albumArtUrl]);
+
+    const HandleLogOut = async () => {
+        // Clear client-side state immediately
+        setCurrentTrack(null);
+        setCurrentTrackLoading(true);
+        setSearchMode(false);
+        
+        try {
+            const res = await fetch("/api/logout", {
+                method: "GET",
+                credentials: "include",
+            });
+            
+            if (!res.ok) {
+                throw new Error(`Logout failed: ${res.status} ${res.statusText}`);
+            }
+
+            window.location.href = "/";
+        }
+        catch (err) {
+            console.error("Error during logout:", err);
+        }
+        
+    };
+
+    const CURRENT_TRACK_POLL_INTERVAL = 3000;
+    useEffect(() => {
+        const fetchCurrentTrack = async () => {
+            try {
+                const res = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                });
+                
+                if (res.status === 204) {
+                    setCurrentTrack(null);
+                    return;
+                }
+                if (!res.ok) {
+                    throw new Error(`Spotify API error: ${res.status} ${res.statusText}`);
+                }
+
+                const data = await res.json();
+                console.log("Current track data:", data);
+
+                if (data && data.item) {
+                    const track = data.item;
+                    setCurrentTrack({
+                        id: track.id,
+                        title: track.name,
+                        artist: track.artists.map((a: unknown) => (a as { name: string }).name).join(', '),
+                        album: track.album.name,
+                        duration: track.duration_ms,
+                        albumArtUrl: track.album.images[0]?.url || '',
+                        progress: data.progress_ms,
+                        isPlaying: data.is_playing,
+                    });
+                    setCurrentTrackLoading(false);
+                } else {
+                    setCurrentTrack(null);
+                }
+            } catch (err) {
+                console.error("Error fetching current track:", err);
+                setCurrentTrack(null);
+                setCurrentTrackLoading(false);
+            } // Initial fetch
+        };
+        fetchCurrentTrack();
+        const interval = setInterval(fetchCurrentTrack, CURRENT_TRACK_POLL_INTERVAL);
+        return () => clearInterval(interval);
+    }, [token]);
+    
+    useEffect(() => {
+        if (currentTrack) {
+            document.title = `${currentTrack.title} - ${currentTrack.artist}`;
+        } else {
+            document.title = 'MicroPlayer';
+        }
+    }, [currentTrack]);
+
+    return (
+        <div id='Dashboard-Container'>
+            <div id='Background' style={{ backgroundColor: bgColor }} />
+            <div id='Overlay' style={{backgroundImage : `url(${currentTrack?.albumArtUrl})`}} />
+            {searchMode ? (
+                <Search />
+            ) : (
+                    <div id='Dashboard' className={currentTrackLoading ? 'loading' : ''}>
+                        {!currentTrackLoading ? (
+                        <>
+                            <div id='Control-Header'>
+                                <button id='logout-button' onClick={() => HandleLogOut()}><IconSettings /></button>
+                                <button id='searchbutton' onClick={() => setSearchMode(true)}><IconSearch /></button>
+                            </div>
+                            <div id='Header'>
+                                <img src={currentTrack?.albumArtUrl} alt='Album Art' />
+                                <div id='Info'>
+                                    <h2>{currentTrack?.title}</h2>
+                                    <h3>{currentTrack?.album} ⚬ {currentTrack?.artist}</h3>
+                                </div>
+                            </div>
+                            <div id="Body">
+                                <div id='Controls'>
+                                    <button><IconPlayerTrackPrevFilled /></button>
+                                    <button><IconPlayerPlayFilled /></button>
+                                    <button><IconPlayerTrackNextFilled /></button>
+                                </div>
+                                <div id='Progress'>
+                                    <span className='vol-control'>0:00</span>
+                                    <input type='range' min={0} max={100} value={0} readOnly/>
+                                    <span className='vol-control'>3:30</span>
+                                </div>
+                            </div>
+                        </>
+                        ) : (
+                            <div id='Loading' >
+                                <IconLoader2 className='spinner' />
+                            </div>
+                        )}
+                </div>
+            )}
+        </div>
+    );
+    
+}
+
+
+export default Dashboard;   
