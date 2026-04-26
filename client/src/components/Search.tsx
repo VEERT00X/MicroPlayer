@@ -4,6 +4,8 @@ import { AuthToken } from "../App";
 
 import playSong from "../func/playSong";
 
+import "./Search.scss";
+
 import type { SpotifySearchResponse } from "../types/SearchResoults"; 
 
 const searchForSongs = async (query: string, token: string) => {
@@ -30,7 +32,7 @@ const searchForSongs = async (query: string, token: string) => {
 
 
 
-const Search = () => { 
+const Search = ({setShow } : { setShow: React.Dispatch<React.SetStateAction<boolean>> }) => { 
     const [query, setQuery] = useState('');
     const [results, setResults] = useState<SpotifySearchResponse['tracks']['items']>([]);
 
@@ -55,18 +57,25 @@ const Search = () => {
     
     return (
         <div id='Search-Container'>
-            <input type='text' placeholder='Search for songs...' value={query} onChange={(e) => handleChange(e)} />
-            <div id='Search-Results'>
-                {results.map((track) => (
-                    <div key={track.id} className='Search-Result' onClick={() => playSong(track.uri, token!)}>
-                        <img src={track.album.images[0]?.url} alt='Album Art' />
-                        <div className='Info'>
-                            <h2>{track.name}</h2>
-                            <h3>{track.artists.map((a: unknown) => (a as { name: string }).name).join(', ')} * {track.album.name}</h3>
-                        </div>
-                    </div>
-                ))}
+            <div id='Search-Header'>
+                <input type='text' placeholder='Search for songs...' value={query} onChange={(e) => handleChange(e)} />
+                <button onClick={() => setShow(false)}>Close</button>
             </div>
+            {query.length > 0 && results.length > 0 && (
+                <div id="Search-Results-Container">
+                    <div id='Search-Results'>
+                        {results.map((track) => (
+                            <div key={track.id} className='Search-Result' onClick={() => playSong(track.uri, token!).then(() => setShow(false))}>
+                                <img src={track.album.images[0]?.url} alt='Album Art' />
+                                <div className='Info'>
+                                    <h2>{track.name}</h2>
+                                    <h3>{track.artists.map((a: unknown) => (a as { name: string }).name).join(', ')} * {track.album.name}</h3>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

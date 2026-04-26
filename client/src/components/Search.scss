@@ -1,0 +1,92 @@
+#Search-Container{
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    input{
+        width: 30vw;
+        padding: 10px 15px;
+        font-size: 16px;
+        border-radius: 25px;
+        border: transparent;
+        background: rgba(255, 255, 255, 0.25);
+        color: whitesmoke;
+
+        &::placeholder{
+            color: rgba(255, 255, 255, 0.75);
+        }
+    }
+
+    #Search-Results-Container{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 80%;
+        max-height: 80%;
+        overflow-y: auto;
+        background: rgba(255, 255, 255, 0.25);
+        padding: 2vh 0.75vw;
+        border-radius: 25px;
+        width: 33.33%;
+        overflow-x: hidden;
+        
+        margin-top: 1.5vh;
+    }
+
+    #Search-Results{
+        margin: 1vh 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        width: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+
+        padding: 0 0.15vw;
+
+        scroll-behavior: smooth;
+        scrollbar-color: rgba(255, 255, 255, 0.5) transparent;
+        scrollbar-width: thin;
+
+        .Search-Result{
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+
+            &:hover{
+                background: rgba(255, 255, 255, 0.15);
+            }
+
+            h2,h3{
+                margin: 0;
+            }
+
+            h2{
+                font-size: 18px;
+                color: whitesmoke;
+            }
+
+            h3{
+                font-size: 14px;
+                color: rgba(255, 255, 255, 0.75);
+            }
+
+            img{
+                width: 50px;
+                height: 50px;
+                margin-right: 10px;
+            }
+
+        }
+    }
+}

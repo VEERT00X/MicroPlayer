@@ -1,0 +1,53 @@
+#footer{
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 1vh;
+
+    .left, .right{
+        opacity: 0.5;
+        transform: 0.3s ease;
+
+        &:hover{
+            opacity: 1;
+        }
+
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-end;
+        flex-direction: column;
+        gap: 8px;
+
+        color: rgba(255, 255, 255, 0.25);
+
+        .version{
+            font-size: 14px;
+            color: #888;
+        }
+
+        a{
+            font-size: 14px;
+            text-decoration: none;
+
+            color: rgba(255, 255, 255, 0.55);
+
+
+            &:hover{
+                text-decoration: underline;
+            }
+        }
+    }
+
+    .left{
+        margin-left: 0.5vw;
+    }
+
+    .right{
+        margin-right: 0.5vw;
+    }
+
+}

@@ -2,6 +2,8 @@ import { createContext, useState, useEffect } from "react";
 
 import Dashboard from "./components/Dashboard";
 import SpotifyScript from "./components/SpotifyScript";
+import Footer from "./components/Footer";
+import Login from "./components/Login";
 
 const Settings = createContext({});
 const AuthToken = createContext<string | null>(null);
@@ -57,11 +59,9 @@ const App = () => {
           </AuthToken.Provider>
         </Settings.Provider>
       ) : (
-        <div id="Login">
-          <h1>Login</h1>
-          <a href="/api/login">Login with Spotify</a>
-        </div>
+          <Login />
       )}
+      <Footer />
     </div>
   );
 };

@@ -9,7 +9,7 @@ import type { CurrentTrack } from '../types/Song.ts';
 
 // Icons
 import {
-    IconSettings, IconSearch, IconPlayerTrackNextFilled, IconPlayerTrackPrevFilled, IconPlayerPlayFilled,
+    IconLogout2, IconSettings, IconSearch, IconPlayerTrackNextFilled, IconPlayerTrackPrevFilled, IconPlayerPlayFilled,
     IconLoader2, 
  } from '@tabler/icons-react';
 
@@ -120,15 +120,22 @@ const Dashboard = () => {
             <div id='Background' style={{ backgroundColor: bgColor }} />
             <div id='Overlay' style={{backgroundImage : `url(${currentTrack?.albumArtUrl})`}} />
             {searchMode ? (
-                <Search />
-            ) : (
+                <Search setShow={setSearchMode} />
+            ) : (<>
+                    {!currentTrackLoading && (
+                        <div id='top-header'>
+                            <div className='left'>
+                                <button><IconSettings /></button>
+                                <button onClick={HandleLogOut}><IconLogout2 /></button>
+                            </div>
+                            <div className='right'>
+                                <button onClick={() => setSearchMode(true)}><IconSearch /></button>
+                            </div>
+                        </div>
+                    )}
                     <div id='Dashboard' className={currentTrackLoading ? 'loading' : ''}>
                         {!currentTrackLoading ? (
                         <>
-                            <div id='Control-Header'>
-                                <button id='logout-button' onClick={() => HandleLogOut()}><IconSettings /></button>
-                                <button id='searchbutton' onClick={() => setSearchMode(true)}><IconSearch /></button>
-                            </div>
                             <div id='Header'>
                                 <img src={currentTrack?.albumArtUrl} alt='Album Art' />
                                 <div id='Info'>
@@ -155,6 +162,7 @@ const Dashboard = () => {
                             </div>
                         )}
                 </div>
+                </>
             )}
         </div>
     );
