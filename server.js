@@ -156,6 +156,46 @@ app.get("/api/logout", (req, res) => {
   return res.json({ success: true });
 });
 
+const hideEmail = (email) => {
+  const [localPart, domain] = email.split("@");
+  const hiddenLocal = localPart[0] + "****" + localPart.slice(-1);
+  return hiddenLocal + "@" + domain;
+}
+
+app.get("/api/account", async (req, res) => {
+  const token = req.cookies.spotify_access_token;
+  
+  if (!token) {
+    return res.status(401).json({ error: "Not authenticated" });
+  }
+  
+  try {
+    const response = await fetch("https://api.spotify.com/v1/me", {
+      headers: {
+        Authorization: "Bearer " + token,
+      },
+    });
+
+    const data = await response.json();
+    
+    if (response.status !== 200) {
+      return res.status(response.status).json(data);
+    }
+
+    const returnData = {
+      display_name: data.display_name || "Unknown",
+      profilePicture: data.images && data.images.length > 0 ? data.images[0].url : null,
+      email: data.email ? hideEmail(data.email) : "Not provided",
+    };
+    
+    return res.json(returnData);
+
+  }
+  catch (err) {
+    return res.status(500).json({ error: "Failed to fetch account" });
+  }
+});
+
 
 app.listen(PORT, () => {
   console.log(`Server READY on port ${PORT}`);

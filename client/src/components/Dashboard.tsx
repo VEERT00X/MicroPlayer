@@ -3,13 +3,17 @@ import { useContext, useEffect, useState } from 'react';
 import { AuthToken } from '../App.tsx';
 
 import Search from './Search.tsx';
+import SettingsComponent from './Settings.tsx';
 import getDominantColor from '../func/getDominatColor.ts';
+
 
 import type { CurrentTrack } from '../types/Song.ts';
 
+
 // Icons
 import {
-    IconLogout2, IconSettings, IconSearch, IconPlayerTrackNextFilled, IconPlayerTrackPrevFilled, IconPlayerPlayFilled,
+    IconSettings,
+    IconSearch, IconPlayerTrackNextFilled, IconPlayerTrackPrevFilled, IconPlayerPlayFilled,
     IconLoader2, 
  } from '@tabler/icons-react';
 
@@ -20,7 +24,10 @@ const Dashboard = () => {
     const [currentTrackLoading, setCurrentTrackLoading] = useState(true);
     
     const [bgColor, setBgColor] = useState<string>('#000');
-    
+
+
+    // Settings
+    const [settingsShow, setSettingsShow] = useState(false);
 
     useEffect(() => {
         if (currentTrack?.albumArtUrl) {
@@ -40,7 +47,8 @@ const Dashboard = () => {
         setCurrentTrack(null);
         setCurrentTrackLoading(true);
         setSearchMode(false);
-        
+        setSettingsShow(false);
+
         try {
             const res = await fetch("/api/logout", {
                 method: "GET",
@@ -122,46 +130,51 @@ const Dashboard = () => {
             {searchMode ? (
                 <Search setShow={setSearchMode} />
             ) : (<>
-                    {!currentTrackLoading && (
-                        <div id='top-header'>
-                            <div className='left'>
-                                <button><IconSettings /></button>
-                                <button onClick={HandleLogOut}><IconLogout2 /></button>
-                            </div>
-                            <div className='right'>
-                                <button onClick={() => setSearchMode(true)}><IconSearch /></button>
-                            </div>
-                        </div>
-                    )}
-                    <div id='Dashboard' className={currentTrackLoading ? 'loading' : ''}>
-                        {!currentTrackLoading ? (
+                    <SettingsComponent HandleLogOut={HandleLogOut} show={settingsShow} setShow={setSettingsShow} />
+                    {!settingsShow && (
                         <>
-                            <div id='Header'>
-                                <img src={currentTrack?.albumArtUrl} alt='Album Art' />
-                                <div id='Info'>
-                                    <h2>{currentTrack?.title}</h2>
-                                    <h3>{currentTrack?.album} ⚬ {currentTrack?.artist}</h3>
+                            {!currentTrackLoading && (
+                                <div id='top-header'>
+                                    <div className='left'>
+                                        <button onClick={() => setSettingsShow(true)}><IconSettings /></button>
+                                    </div>
+                                    <div className='right'>
+                                        <button onClick={() => setSearchMode(true)}><IconSearch /></button>
+                                    </div>
                                 </div>
-                            </div>
-                            <div id="Body">
-                                <div id='Controls'>
-                                    <button><IconPlayerTrackPrevFilled /></button>
-                                    <button><IconPlayerPlayFilled /></button>
-                                    <button><IconPlayerTrackNextFilled /></button>
-                                </div>
-                                <div id='Progress'>
-                                    <span className='vol-control'>0:00</span>
-                                    <input type='range' min={0} max={100} value={0} readOnly/>
-                                    <span className='vol-control'>3:30</span>
-                                </div>
+                            )}
+                            <div id='Dashboard' className={currentTrackLoading ? 'loading' : ''}>
+                                {!currentTrackLoading ? (
+                                    <>
+                                        <div id='Header'>
+                                            <img src={currentTrack?.albumArtUrl} alt='Album Art' />
+                                            <div id='Info'>
+                                                <h2>{currentTrack?.title}</h2>
+                                                <h3>{currentTrack?.album} ⚬ {currentTrack?.artist}</h3>
+                                            </div>
+                                        </div>
+                                        <div id="Body">
+                                            <div id='Controls'>
+                                                <button><IconPlayerTrackPrevFilled /></button>
+                                                <button><IconPlayerPlayFilled /></button>
+                                                <button><IconPlayerTrackNextFilled /></button>
+                                            </div>
+                                            <div id='Progress'>
+                                                <span className='vol-control'>0:00</span>
+                                                <input type='range' min={0} max={100} value={0} readOnly />
+                                                <span className='vol-control'>3:30</span>
+                                            </div>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div id='Loading' >
+                                        <IconLoader2 className='spinner' />
+                                    </div>
+                                )}
                             </div>
                         </>
-                        ) : (
-                            <div id='Loading' >
-                                <IconLoader2 className='spinner' />
-                            </div>
-                        )}
-                </div>
+                    )}
+
                 </>
             )}
         </div>
