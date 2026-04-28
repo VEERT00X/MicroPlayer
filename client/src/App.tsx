@@ -1,18 +1,23 @@
 import { createContext, useState, useEffect } from "react";
+import { useSettings } from "./hooks/useSettings";
+
 
 import Dashboard from "./components/Dashboard";
 import SpotifyScript from "./components/SpotifyScript";
 import Footer from "./components/Footer";
 import Login from "./components/Login";
 
-const Settings = createContext({});
+const Settings = createContext<ReturnType<typeof useSettings> | null>(null);
 const AuthToken = createContext<string | null>(null);
 const SpotifyPlayer = createContext<unknown>(null);
+
 
 const App = () => {
   const [token, setToken] = useState<string | null>(null);
   const [spotifyPlayer, setSpotifyPlayer] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
+
+  const settings = useSettings();
 
   useEffect(() => {
     const getAuth = async () => {
@@ -46,11 +51,12 @@ const App = () => {
   return (
     <div id="App">
       {token ? (
-        <Settings.Provider value={{}}>
+        <Settings.Provider value={settings}>
           <AuthToken.Provider value={token}>
-            {token && spotifyPlayer === null && (
+            {spotifyPlayer === null && (
               <SpotifyScript setplayer={setSpotifyPlayer} player={null} />
             )}
+
             {spotifyPlayer && (
               <SpotifyPlayer.Provider value={spotifyPlayer}>
                 <Dashboard />
@@ -59,7 +65,7 @@ const App = () => {
           </AuthToken.Provider>
         </Settings.Provider>
       ) : (
-          <Login />
+        <Login />
       )}
       <Footer />
     </div>
@@ -68,4 +74,5 @@ const App = () => {
 
 export default App;
 
+// exports
 export { Settings, AuthToken, SpotifyPlayer };

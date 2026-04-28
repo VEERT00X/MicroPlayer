@@ -107,5 +107,42 @@
             background: rgba(255, 255, 255, 0.75);
             margin: 2vh 0;
         }
+
+        #settings-options{
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2vh;
+            width: 100%;
+        
+            .setting-option{
+                display: flex;
+                align-items: space-between;
+                justify-content:  space-around;
+                width: 100%;
+                color: whitesmoke;
+
+                border: 2px solid rgba(255, 255, 255, 0.75);
+                padding: 1vh 0.5vw;
+                border-radius: 10px;
+
+                input{
+                    background: transparent;
+                    border: 1px solid rgba(255, 255, 255, 0.75);
+                    color: whitesmoke;
+                    padding: 0.5vh 1vw;
+                    border-radius: 5px;
+                    font-size: 14px;
+
+                    &:focus{
+                        outline: none;
+                        border-color: rgba(255, 255, 255, 1);
+                    }
+                }
+                
+            }
+        }
     }
 }

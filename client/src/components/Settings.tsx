@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
+import { IconX } from '@tabler/icons-react';
 import { Settings } from "../App";
 
 import './Settings.scss';
@@ -9,7 +10,6 @@ interface Account {
     profilePicture: string | null;
 }
 
-
 interface SettingsComponentProps {
     HandleLogOut: () => void;
     show: boolean;
@@ -18,7 +18,7 @@ interface SettingsComponentProps {
 
 
 const SettingsComponent = ({ HandleLogOut, show, setShow }: SettingsComponentProps) => {
-    const _settings = useContext(Settings);
+    const settings = useContext(Settings);
     const [account, setAccount] = useState<Account | null>(null);
     const [loading, setLoading] = useState(true);
 
@@ -52,7 +52,9 @@ const SettingsComponent = ({ HandleLogOut, show, setShow }: SettingsComponentPro
             <div id="settings">
                 <div id="settings-header">
                     <h2>Settings</h2>
-                    <button className="close-button" onClick={() => setShow(false)}>X</button>
+                    <button className="close-button" onClick={() => setShow(false)}>
+                        <IconX />
+                    </button>
                 </div>
                 {loading ? (
                     <p>Loading account information...</p>
@@ -69,12 +71,45 @@ const SettingsComponent = ({ HandleLogOut, show, setShow }: SettingsComponentPro
                                     <p><strong>Email:</strong> {account.email}</p>
                                     <button onClick={() => HandleLogOut()} className="logout-button">Logout</button>
                                 </div>
-                        </div>
+                            </div>
                     </div>
                 ) : (
                     <p>Loading account information...</p>
                 )}
                 <div id="seperator" />
+                <div id="settings-options">
+                    {Object.entries(settings).map(([key, setting]) => (
+                        <div key={key} className="setting-option">
+                            <label htmlFor={key}>{setting.label || key}</label>
+                            {setting.type === "boolean" ? (
+                                <input
+                                    id={key}
+                                    type="checkbox"
+                                    checked={setting.value as boolean}
+                                    onChange={(e) => setting.setValue(e.target.checked)}
+                                />
+                            ) : setting.type === "string" ? (   
+                                    <input
+                                        id={key}
+                                        type="text"
+                                        value={setting.value as unknown as string}
+                                        onChange={(e) => setting.setValue(
+                                            {value: e.target.value} as unknown as typeof setting.value
+                                        )}
+                                    />
+                                ) : setting.type === "number" ? (
+                                        <input
+                                            id={key}
+                                            type="number"
+                                            value={setting.value as unknown as number}
+                                            onChange={(e) => setting.setValue(
+                                                { value: Number(e.target.value) } as unknown as typeof setting.value
+                                            )}
+                                        />
+                            ) : null}
+                        </div>
+                    ))}
+                </div>
             </div>
         </div>
     );

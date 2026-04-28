@@ -1,21 +1,47 @@
 import './Dashboard.scss';
 import { useContext, useEffect, useState } from 'react';
-import { AuthToken } from '../App.tsx';
+import { AuthToken, Settings } from '../App.tsx';
 
 import Search from './Search.tsx';
 import SettingsComponent from './Settings.tsx';
-import getDominantColor from '../func/getDominatColor.ts';
 
+import useFavicon from '../hooks/setFavicon.ts';
+
+import {
+    IconSettings,
+    IconSearch, IconPlayerTrackNextFilled, IconPlayerTrackPrevFilled, IconPlayerPlayFilled, IconPlayerPauseFilled,
+    IconLoader2, 
+} from '@tabler/icons-react';
+
+import getDominantColor from '../func/getDominatColor.ts';
+import resumeSong from '../func/resumeSong.ts';
+import pauseSong from '../func/pauseSong.ts';
 
 import type { CurrentTrack } from '../types/Song.ts';
 
+const CURRENT_TRACK_POLL_INTERVAL = 1000;
 
-// Icons
-import {
-    IconSettings,
-    IconSearch, IconPlayerTrackNextFilled, IconPlayerTrackPrevFilled, IconPlayerPlayFilled,
-    IconLoader2, 
- } from '@tabler/icons-react';
+interface PlayPauseButtonProps {
+    isPlaying: boolean;
+    onPlay: () => void;
+    onPause: () => void;
+    setIsPlaying: (isPlaying: boolean) => void;
+}
+const PlayPauseButton = ({ isPlaying, onPlay, onPause, setIsPlaying }: PlayPauseButtonProps) => {
+    const handleClick = ({func } : {func: () => void}) => {
+        setIsPlaying(!isPlaying);
+        func();
+    }
+
+    return (
+        <button onClick={isPlaying ? () => handleClick({func: onPause}) : () => handleClick({func: onPlay})}>
+            {isPlaying ? <IconPlayerPauseFilled /> : <IconPlayerPlayFilled />}
+        </button>
+    );
+};
+
+
+
 
 const Dashboard = () => {
     const token = useContext(AuthToken);
@@ -28,6 +54,10 @@ const Dashboard = () => {
 
     // Settings
     const [settingsShow, setSettingsShow] = useState(false);
+    const settings = useContext(Settings);
+    const showImageBackground = settings["show-image-background"]?.value as boolean || false;
+
+    const [isPlaying, setIsPlaying] = useState(false);
 
     useEffect(() => {
         if (currentTrack?.albumArtUrl) {
@@ -41,6 +71,61 @@ const Dashboard = () => {
             setBgColor('#000');
         }
     }, [currentTrack?.albumArtUrl]);
+
+    useEffect(() => {
+        const fetchCurrentTrack = async () => {
+            try {
+                const res = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                });
+                
+                if (res.status === 204) {
+                    setCurrentTrack(null);
+                    return;
+                }
+                if (!res.ok) {
+                    throw new Error(`Spotify API error: ${res.status} ${res.statusText}`);
+                }
+
+                const data = await res.json();
+
+                if (data && data.item) {
+                    const track = data.item;
+                    setCurrentTrack({
+                        id: track.id,
+                        title: track.name,
+                        artist: track.artists.map((a: unknown) => (a as { name: string }).name).join(', '),
+                        album: track.album.name,
+                        duration: track.duration_ms,
+                        albumArtUrl: track.album.images[0]?.url || '',
+                        progress: data.progress_ms,
+                        isPlaying: data.is_playing,
+                    });
+                    setCurrentTrackLoading(false);
+                    setIsPlaying(data.is_playing);
+                } else {
+                    setCurrentTrack(null);
+                }
+            } catch (err) {
+                console.error("Error fetching current track:", err);
+                setCurrentTrack(null);
+                setCurrentTrackLoading(false);
+            } // Initial fetch
+        };
+        fetchCurrentTrack();
+        const interval = setInterval(fetchCurrentTrack, CURRENT_TRACK_POLL_INTERVAL);
+        return () => clearInterval(interval);
+    }, [token]);
+    
+    useEffect(() => {
+        if (currentTrack) {
+            document.title = `${currentTrack.title} - ${currentTrack.artist}`;
+        } else {
+            document.title = 'MicroPlayer';
+        }
+    }, [currentTrack]);
 
     const HandleLogOut = async () => {
         // Clear client-side state immediately
@@ -67,66 +152,14 @@ const Dashboard = () => {
         
     };
 
-    const CURRENT_TRACK_POLL_INTERVAL = 3000;
-    useEffect(() => {
-        const fetchCurrentTrack = async () => {
-            try {
-                const res = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                });
-                
-                if (res.status === 204) {
-                    setCurrentTrack(null);
-                    return;
-                }
-                if (!res.ok) {
-                    throw new Error(`Spotify API error: ${res.status} ${res.statusText}`);
-                }
-
-                const data = await res.json();
-                console.log("Current track data:", data);
-
-                if (data && data.item) {
-                    const track = data.item;
-                    setCurrentTrack({
-                        id: track.id,
-                        title: track.name,
-                        artist: track.artists.map((a: unknown) => (a as { name: string }).name).join(', '),
-                        album: track.album.name,
-                        duration: track.duration_ms,
-                        albumArtUrl: track.album.images[0]?.url || '',
-                        progress: data.progress_ms,
-                        isPlaying: data.is_playing,
-                    });
-                    setCurrentTrackLoading(false);
-                } else {
-                    setCurrentTrack(null);
-                }
-            } catch (err) {
-                console.error("Error fetching current track:", err);
-                setCurrentTrack(null);
-                setCurrentTrackLoading(false);
-            } // Initial fetch
-        };
-        fetchCurrentTrack();
-        const interval = setInterval(fetchCurrentTrack, CURRENT_TRACK_POLL_INTERVAL);
-        return () => clearInterval(interval);
-    }, [token]);
-    
-    useEffect(() => {
-        if (currentTrack) {
-            document.title = `${currentTrack.title} - ${currentTrack.artist}`;
-        } else {
-            document.title = 'MicroPlayer';
-        }
-    }, [currentTrack]);
+    useFavicon(currentTrack?.albumArtUrl || '/favicon.svg');
 
     return (
         <div id='Dashboard-Container'>
             <div id='Background' style={{ backgroundColor: bgColor }} />
-            <div id='Overlay' style={{backgroundImage : `url(${currentTrack?.albumArtUrl})`}} />
+            {showImageBackground && currentTrack?.albumArtUrl && (
+                <div id='Overlay' style={{ backgroundImage: `url(${currentTrack?.albumArtUrl})` }} />
+            )}
             {searchMode ? (
                 <Search setShow={setSearchMode} />
             ) : (<>
@@ -156,7 +189,12 @@ const Dashboard = () => {
                                         <div id="Body">
                                             <div id='Controls'>
                                                 <button><IconPlayerTrackPrevFilled /></button>
-                                                <button><IconPlayerPlayFilled /></button>
+                                                <PlayPauseButton
+                                                    isPlaying={isPlaying}
+                                                    onPlay={() => resumeSong(token)}
+                                                    onPause={() => pauseSong(token)}
+                                                    setIsPlaying={setIsPlaying}
+                                                />
                                                 <button><IconPlayerTrackNextFilled /></button>
                                             </div>
                                             <div id='Progress'>

@@ -8,6 +8,8 @@
     justify-content: space-between;
     margin-bottom: 1vh;
 
+    z-index: 9999;
+
     .left, .right{
         opacity: 0.5;
         transform: 0.3s ease;
