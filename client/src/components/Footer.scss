@@ -10,10 +10,21 @@
 
     z-index: 9999;
 
+    &.notlogegdin{
+        .left, .right{
+            opacity: 1 !important;
+            color: rgba(255, 255, 255, 0.75) !important;
+
+            a{
+                color: rgba(255, 255, 255, 1) !important;
+            }
+        }
+    }
+
+
     .left, .right{
         opacity: 0.5;
         transform: 0.3s ease;
-
         &:hover{
             opacity: 1;
         }
@@ -37,6 +48,9 @@
 
             color: rgba(255, 255, 255, 0.55);
 
+            display: flex;
+            align-items: center;
+            gap: 8px;
 
             &:hover{
                 text-decoration: underline;
@@ -50,6 +64,13 @@
 
     .right{
         margin-right: 0.5vw;
+
+        span{
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+        }
     }
 
 }

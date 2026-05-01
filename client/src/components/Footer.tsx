@@ -1,14 +1,19 @@
 import { Version } from "../main"
+import { useContext } from "react";
+import { AuthToken } from "../App";
 import './Footer.scss';
+import { IconExternalLink } from '@tabler/icons-react';
 
 const Footer = () => {
-
+    const authToken = useContext(AuthToken);
 
     return (
-        <div id="footer">
+        <div id="footer" className={authToken !== null ? "" : "notlogegdin"}>
             <div className="left">
-                <a href="/player">Open Full Player</a>
-                <a href="/player-spotify">Open Spotify Player</a>
+                <a href="https://open.spotify.com" target="_blank" rel="noopener noreferrer">
+                    Open Official Player
+                    <IconExternalLink size={16} />
+                </a>
             </div>
             <div className="right">
                 <span>Microplayer v{Version}</span>

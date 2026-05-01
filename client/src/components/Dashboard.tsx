@@ -18,8 +18,10 @@ import resumeSong from '../func/resumeSong.ts';
 import pauseSong from '../func/pauseSong.ts';
 
 import type { CurrentTrack } from '../types/Song.ts';
+import formatTime from '../func/formatTime.ts';
+import VolumeSlider from './VolumeSlider.tsx';
 
-const CURRENT_TRACK_POLL_INTERVAL = 1000;
+const CURRENT_TRACK_POLL_INTERVAL = 3000;
 
 interface PlayPauseButtonProps {
     isPlaying: boolean;
@@ -42,6 +44,21 @@ const PlayPauseButton = ({ isPlaying, onPlay, onPause, setIsPlaying }: PlayPause
 
 
 
+interface ProgressBarProps {
+    progress: number;
+    duration: number;
+}
+const ProgressBar = ({ progress, duration }: ProgressBarProps) => {
+    const progressPercent = (progress / duration) * 100;
+    
+    return (
+        <div id='Progress'>
+            <span className='vol-control'>{formatTime(progress)}</span>
+            <input type='range' min={0} max={100} value={progressPercent} readOnly  step={1}/>
+            <span className='vol-control'>{formatTime(duration)}</span>
+        </div>
+    );
+};
 
 const Dashboard = () => {
     const token = useContext(AuthToken);
@@ -56,8 +73,27 @@ const Dashboard = () => {
     const [settingsShow, setSettingsShow] = useState(false);
     const settings = useContext(Settings);
     const showImageBackground = settings["show-image-background"]?.value as boolean || false;
-
     const [isPlaying, setIsPlaying] = useState(false);
+
+    // Progress bar logic
+    const [progress, setProgress] = useState(0);
+
+    useEffect(() => { 
+        if (isPlaying && currentTrack) {
+            const interval = setInterval(() => {
+                setProgress(prev => {
+                    if (prev + 1000 >= currentTrack.duration) {
+                        clearInterval(interval);
+                        return currentTrack.duration;
+                    }
+                    return prev + 1000;
+                });
+            }, 1000);
+            return () => clearInterval(interval);
+        } else {
+            setProgress(currentTrack?.progress || 0);
+        }
+    }, [isPlaying, currentTrack]);
 
     useEffect(() => {
         if (currentTrack?.albumArtUrl) {
@@ -105,6 +141,13 @@ const Dashboard = () => {
                     });
                     setCurrentTrackLoading(false);
                     setIsPlaying(data.is_playing);
+                    setProgress(data.progress_ms);
+
+                    console.log("Fetched current track:", {
+                        title: track.name,
+                        artist: track.artists.map((a: unknown) => (a as { name: string }).name).join(', '),
+                        album: track.album.name,
+                    });
                 } else {
                     setCurrentTrack(null);
                 }
@@ -171,6 +214,7 @@ const Dashboard = () => {
                                     <div className='left'>
                                         <button onClick={() => setSettingsShow(true)}><IconSettings /></button>
                                     </div>
+                                    <VolumeSlider />
                                     <div className='right'>
                                         <button onClick={() => setSearchMode(true)}><IconSearch /></button>
                                     </div>
@@ -197,11 +241,7 @@ const Dashboard = () => {
                                                 />
                                                 <button><IconPlayerTrackNextFilled /></button>
                                             </div>
-                                            <div id='Progress'>
-                                                <span className='vol-control'>0:00</span>
-                                                <input type='range' min={0} max={100} value={0} readOnly />
-                                                <span className='vol-control'>3:30</span>
-                                            </div>
+                                            <ProgressBar progress={progress} duration={currentTrack.duration} />
                                         </div>
                                     </>
                                 ) : (

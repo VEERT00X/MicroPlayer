@@ -67,7 +67,9 @@ const App = () => {
       ) : (
         <Login />
       )}
-      <Footer />
+      <AuthToken.Provider value={token}>
+        <Footer />
+      </AuthToken.Provider>
     </div>
   );
 };

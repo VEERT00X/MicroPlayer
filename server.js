@@ -100,17 +100,17 @@ app.get("/api/auth/me", (req, res) => {
 
 app.get("/api/auth/refresh", async (req, res) => {
   const refreshToken = req.cookies.spotify_refresh_token;
-  
+
   if (!refreshToken) {
     return res.status(401).json({ error: "No refresh token" });
   }
-  
+
   try {
     const response = await fetch("https://accounts.spotify.com/api/token", {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
-        Authorization :
+        Authorization:
           "Basic " +
           Buffer.from(SP_CLIENT_ID + ":" + SP_CLIENT_SECRET).toString("base64"),
       },
@@ -125,7 +125,7 @@ app.get("/api/auth/refresh", async (req, res) => {
     if (!data.access_token) {
       return res.status(500).json(data);
     }
-    
+
     res.cookie("spotify_access_token", data.access_token, {
       httpOnly: true,
       secure: SECURE,
@@ -137,7 +137,7 @@ app.get("/api/auth/refresh", async (req, res) => {
   catch (err) {
     return res.status(500).json({ error: "Failed to refresh token" });
   }
-  
+
 });
 
 app.get("/api/logout", (req, res) => {
@@ -164,11 +164,11 @@ const hideEmail = (email) => {
 
 app.get("/api/account", async (req, res) => {
   const token = req.cookies.spotify_access_token;
-  
+
   if (!token) {
     return res.status(401).json({ error: "Not authenticated" });
   }
-  
+
   try {
     const response = await fetch("https://api.spotify.com/v1/me", {
       headers: {
@@ -177,7 +177,7 @@ app.get("/api/account", async (req, res) => {
     });
 
     const data = await response.json();
-    
+
     if (response.status !== 200) {
       return res.status(response.status).json(data);
     }
@@ -187,7 +187,7 @@ app.get("/api/account", async (req, res) => {
       profilePicture: data.images && data.images.length > 0 ? data.images[0].url : null,
       email: data.email ? hideEmail(data.email) : "Not provided",
     };
-    
+
     return res.json(returnData);
 
   }
@@ -196,6 +196,38 @@ app.get("/api/account", async (req, res) => {
   }
 });
 
+app.post("/api/spotify/setVolume", (req, res) => {
+  const token = req.cookies.spotify_access_token;
+  const { volume } = req.body;
+
+  if (!token) {
+    return res.status(401).json({ error: "Not authenticated" });
+  }
+
+  if (typeof volume !== "number" || volume < 0 || volume > 100) {
+    return res.status(400).json({ error: "Invalid volume value" });
+  }
+
+  fetch("https://api.spotify.com/v1/me/player/volume?volume_percent=" + volume, {
+    method: "PUT",
+    headers: {
+      Authorization: "Bearer " + token,
+    },
+  })
+    .then(response => {
+      if (response.status === 204) {
+        return res.json({ success: true });
+      } else {
+        return response.json().then(data => {
+          res.status(response.status).json(data);
+        });
+      }
+    })
+    .catch(err => {
+      res.status(500).json({ error: "Failed to set volume" });
+    });
+
+});
 
 app.listen(PORT, () => {
   console.log(`Server READY on port ${PORT}`);
