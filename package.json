@@ -1,16 +1,20 @@
 {
-  "name": "app",
+  "name": "micro-player-server",
   "version": "1.0.0",
-  "description": "",
+  "description": "Server for the Micro Player app built with Express.js",
   "main": "server.js",
   "scripts": {
     "frontend": "cd client && npm run dev",
     "backend": "nodemon server.js",
     "dev": "concurrently \"npm run backend\" \"npm run frontend\""
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": ["Spotify", "Music Player", "Express.js", "Node.js"],
+  "author": "@VEERT00X",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VEERT00X/MicroPlayer.git"
+  },
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "concurrently": "^9.2.1",

@@ -1,7 +1,13 @@
 {
   "name": "micro-player",
+  "description": "A compact unofficial Spotify player for the web, built with React and Express.js",
+  "author": "@VEERT00X",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VEERT00X/MicroPlayer.git"
+  },
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite -- --host",
