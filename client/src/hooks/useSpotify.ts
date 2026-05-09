@@ -28,6 +28,7 @@ type SpotifyPlayerState = {
     player: SpotifyPlayer | null;
     ready: boolean;
     deviceId: string | null;
+    loading: boolean;
 };
 
 declare global {
@@ -43,12 +44,38 @@ export const useSpotify = (
     const [player, setPlayer] = useState<SpotifyPlayer | null>(null);
     const [ready, setReady] = useState(false);
     const [deviceId, setDeviceId] = useState<string | null>(null);
+    const [loading, setLoading] = useState(true);
 
     const tokenRef = useRef<string | null>(token);
 
     useEffect(() => {
         tokenRef.current = token;
     }, [token]);
+
+    useEffect(() => {
+        const transferPlayback = async () => {
+            if (typeof window === "undefined") return;
+            if (ready) {
+                try {
+                    await fetch("https://api.spotify.com/v1/me/player", {
+                        method: "PUT",
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            device_ids: [deviceId],
+                            play: false,
+                        }),
+                    });
+                    setLoading(false);
+                } catch (err) {
+                    console.error("Error transferring playback:", err)
+                }
+            }
+        }
+        transferPlayback();
+    }, [ready, deviceId, token]);
 
     useEffect(() => {
         if (!token) return;
@@ -71,7 +98,7 @@ export const useSpotify = (
                 if (!mounted) return;
 
                 spotifyPlayer = new window.Spotify.Player({
-                    name: "My Spotify Player",
+                    name: "Spotify Micro Player",
 
                     getOAuthToken: (cb) => {
                         if (tokenRef.current) {
@@ -125,6 +152,18 @@ export const useSpotify = (
 
                 spotifyPlayer.connect();
 
+                window.addEventListener("beforeunload", () => {
+                    spotifyPlayer?.disconnect();
+                });
+
+                window.onclose = () => {
+                    spotifyPlayer?.disconnect();
+                }
+
+                window.onreset = () => {
+                    spotifyPlayer?.disconnect();
+                };
+
                 setPlayer(spotifyPlayer);
             };
         };
@@ -147,5 +186,6 @@ export const useSpotify = (
         player,
         ready,
         deviceId,
+        loading,
     };
 };

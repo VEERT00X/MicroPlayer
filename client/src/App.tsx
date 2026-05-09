@@ -35,8 +35,8 @@ const App = () => {
     <div id="App">
       <Settings.Provider value={settings}>
         <AuthToken.Provider value={token}>
-          <SpotifyPlayer.Provider value={spotify.player}>
-            <Dashboard />
+          <SpotifyPlayer.Provider value={spotify}>
+              <Dashboard />
             <Footer />
           </SpotifyPlayer.Provider>
         </AuthToken.Provider>
