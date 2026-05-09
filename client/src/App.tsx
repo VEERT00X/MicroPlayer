@@ -14,8 +14,44 @@ const SpotifyPlayer = createContext<unknown>(null);
 
 const App = () => {
   const [token, setToken] = useState<string | null>(null);
+  const [token_expiry, setTokenExpiry] = useState<number | null>(null);
   const [spotifyPlayer, setSpotifyPlayer] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
+
+  const refreshToken = async () => {
+    try {
+      const res = await fetch("/api/auth/refresh", {
+        credentials: "include",
+      });
+
+      const data = await res.json();
+
+      if (data?.access_token) {
+        setToken(data.access_token);
+        setTokenExpiry(Date.now() + data.expires_in * 1000);
+      } else {
+        setToken(null);
+        setTokenExpiry(null);
+      }
+    } catch (err) {
+      console.error("Error refreshing token:", err);
+      setToken(null);
+      setTokenExpiry(null);
+    }
+  };
+
+  useEffect(() => {
+    if (!token || !token_expiry) return;
+
+    const timeout = token_expiry - Date.now() - 60 * 1000;
+    if (timeout <= 0) {
+      refreshToken();
+    } else {
+      const timer = setTimeout(refreshToken, timeout);
+      return () => clearTimeout(timer);
+    }
+  }, [token, token_expiry]);
+
 
   const settings = useSettings();
 

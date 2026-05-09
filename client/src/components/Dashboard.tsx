@@ -204,7 +204,7 @@ const Dashboard = () => {
                 <div id='Overlay' style={{ backgroundImage: `url(${currentTrack?.albumArtUrl})` }} />
             )}
             {searchMode ? (
-                <Search setShow={setSearchMode} />
+                <Search setShow={setSearchMode} setCurrentTrack={setCurrentTrack} />
             ) : (<>
                     <SettingsComponent HandleLogOut={HandleLogOut} show={settingsShow} setShow={setSettingsShow} />
                     {!settingsShow && (

@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { useContext } from "react";
 import { AuthToken } from "../App";
 
+import { type CurrentTrack } from "../types/Song";
 import playSong from "../func/playSong";
 
 import "./Search.scss";
 
 import type { SpotifySearchResponse } from "../types/SearchResoults"; 
+import { IconX } from "@tabler/icons-react";
 
 const searchForSongs = async (query: string, token: string) => {
     try {
@@ -30,13 +32,29 @@ const searchForSongs = async (query: string, token: string) => {
     }
 };
 
+interface SearchProps {
+    setShow: React.Dispatch<React.SetStateAction<boolean>>;
+    setCurrentTrack: React.Dispatch<React.SetStateAction<CurrentTrack | null>>;
+}
 
-
-const Search = ({setShow } : { setShow: React.Dispatch<React.SetStateAction<boolean>> }) => { 
+const Search = ({ setShow, setCurrentTrack }: SearchProps) => { 
     const [query, setQuery] = useState('');
     const [results, setResults] = useState<SpotifySearchResponse['tracks']['items']>([]);
 
     const token = useContext(AuthToken);
+
+    const convertToCurrentTrack = (track: SpotifySearchResponse['tracks']['items'][number]): CurrentTrack => {
+        return {
+            id: track.id,
+            title: track.name,
+            artist: track.artists.map((a: unknown) => (a as { name: string }).name).join(', '),
+            album: track.album.name,
+            duration: track.duration_ms,
+            albumArtUrl: track.album.images[0]?.url || '',
+            progress: 0,
+            isPlaying: true,
+        };
+    };
 
     useEffect(() => {
         const delayDebounce = setTimeout(() => {
@@ -59,13 +77,18 @@ const Search = ({setShow } : { setShow: React.Dispatch<React.SetStateAction<bool
         <div id='Search-Container'>
             <div id='Search-Header'>
                 <input type='text' placeholder='Search for songs...' value={query} onChange={(e) => handleChange(e)} />
-                <button onClick={() => setShow(false)}>Close</button>
+                <button className="icon-close-search" onClick={() => setShow(false)}><IconX /></button>
             </div>
             {query.length > 0 && results.length > 0 && (
                 <div id="Search-Results-Container">
                     <div id='Search-Results'>
                         {results.map((track) => (
-                            <div key={track.id} className='Search-Result' onClick={() => playSong(track.uri, token!).then(() => setShow(false))}>
+                            <div key={track.id} className='Search-Result' onClick={() => {
+                                playSong(track.uri, token!).then(() => {
+                                    setShow(false);
+                                    setCurrentTrack(convertToCurrentTrack(track));
+                                });
+                            }}>
                                 <img src={track.album.images[0]?.url} alt='Album Art' />
                                 <div className='Info'>
                                     <h2>{track.name}</h2>
