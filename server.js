@@ -62,6 +62,7 @@ app.get("/api/callback", async (req, res) => {
     });
 
     const data = await response.json();
+    const maxAge = data.expires_in * 1000;
 
     if (!data.access_token) {
       return res.status(500).json(data);
@@ -79,6 +80,14 @@ app.get("/api/callback", async (req, res) => {
       sameSite: SECURE ? "none" : "lax",
     });
 
+    res.cookie("spotify_token_expiry", Date.now() + maxAge, {
+      httpOnly: true,
+      secure: SECURE,
+      sameSite: SECURE ? "none" : "lax",
+      maxAge,
+      path: "/",
+    });
+
     return res.redirect(ROOT_URL);
   } catch (err) {
     return res.status(500).send("Auth failed");
@@ -87,6 +96,7 @@ app.get("/api/callback", async (req, res) => {
 
 app.get("/api/auth/me", (req, res) => {
   const token = req.cookies.spotify_access_token;
+  const expiry = req.cookies.spotify_token_expiry;
 
   if (!token) {
     return res.status(401).json({ authenticated: false });
@@ -95,6 +105,7 @@ app.get("/api/auth/me", (req, res) => {
   return res.json({
     authenticated: true,
     access_token: token,
+    expires_in: expiry ? Math.max(0, Math.floor((Number(expiry) - Date.now()) / 1000)) : 3600,
   });
 });
 
@@ -121,6 +132,8 @@ app.get("/api/auth/refresh", async (req, res) => {
     });
 
     const data = await response.json();
+    const maxAge = data.expires_in * 1000;
+    const expiry = Date.now() + maxAge;
 
     if (!data.access_token) {
       return res.status(500).json(data);
@@ -132,7 +145,18 @@ app.get("/api/auth/refresh", async (req, res) => {
       sameSite: SECURE ? "none" : "lax",
     });
 
-    return res.json({ access_token: data.access_token });
+      res.cookie("spotify_token_expiry", expiry, {
+      httpOnly: true,
+      secure: SECURE,
+      sameSite: SECURE ? "none" : "lax",
+      maxAge,
+      path: "/",
+    });
+
+    return res.json({
+      access_token: data.access_token,
+      expires_in: data.expires_in || 3600,
+    });
   }
   catch (err) {
     return res.status(500).json({ error: "Failed to refresh token" });
@@ -141,17 +165,16 @@ app.get("/api/auth/refresh", async (req, res) => {
 });
 
 app.get("/api/logout", (req, res) => {
-  res.clearCookie("spotify_access_token", {
+  const options = {
     httpOnly: true,
     secure: SECURE,
     sameSite: SECURE ? "none" : "lax",
-  });
+    path: "/",
+  };
 
-  res.clearCookie("spotify_refresh_token", {
-    httpOnly: true,
-    secure: SECURE,
-    sameSite: SECURE ? "none" : "lax",
-  });
+  res.clearCookie("spotify_access_token", options);
+  res.clearCookie("spotify_refresh_token", options);
+  res.clearCookie("spotify_token_expiry", options);
 
   return res.json({ success: true });
 });
@@ -177,6 +200,10 @@ app.get("/api/account", async (req, res) => {
     });
 
     const data = await response.json();
+
+    if(response.status === 401) {
+      return res.status(401).json({ error: "Token expired" });
+    }
 
     if (response.status !== 200) {
       return res.status(response.status).json(data);
@@ -228,6 +255,14 @@ app.post("/api/spotify/setVolume", (req, res) => {
     });
 
 });
+
+if (process.env.NODE_ENV === "production") {
+  app.use(express.static("client/build"));
+  
+  app.get("*", (req, res) => {
+    res.sendFile(path.resolve(__dirname, "client", "build", "index.html"));
+  });
+}
 
 app.listen(PORT, () => {
   console.log(`Server READY on port ${PORT}`);

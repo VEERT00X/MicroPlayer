@@ -139,7 +139,6 @@ const Dashboard = () => {
                         progress: data.progress_ms,
                         isPlaying: data.is_playing,
                     });
-                    setCurrentTrackLoading(false);
                     setIsPlaying(data.is_playing);
                     setProgress(data.progress_ms);
 
@@ -154,8 +153,9 @@ const Dashboard = () => {
             } catch (err) {
                 console.error("Error fetching current track:", err);
                 setCurrentTrack(null);
+            } finally {
                 setCurrentTrackLoading(false);
-            } // Initial fetch
+            }
         };
         fetchCurrentTrack();
         const interval = setInterval(fetchCurrentTrack, CURRENT_TRACK_POLL_INTERVAL);
@@ -204,7 +204,7 @@ const Dashboard = () => {
                 <div id='Overlay' style={{ backgroundImage: `url(${currentTrack?.albumArtUrl})` }} />
             )}
             {searchMode ? (
-                <Search setShow={setSearchMode} />
+                <Search setShow={setSearchMode} setCurrentTrack={setCurrentTrack} />
             ) : (<>
                     <SettingsComponent HandleLogOut={HandleLogOut} show={settingsShow} setShow={setSettingsShow} />
                     {!settingsShow && (
@@ -224,11 +224,13 @@ const Dashboard = () => {
                                 {!currentTrackLoading ? (
                                     <>
                                         <div id='Header'>
-                                            <img src={currentTrack?.albumArtUrl} alt='Album Art' />
-                                            <div id='Info'>
-                                                <h2>{currentTrack?.title}</h2>
-                                                <h3>{currentTrack?.album} ⚬ {currentTrack?.artist}</h3>
-                                            </div>
+                                            <img src={currentTrack?.albumArtUrl || '/favicon.svg'} alt='Album Art' />
+                                            {currentTrack?.title && currentTrack?.artist ? (
+                                                <div id='Info'>
+                                                    <h2>{currentTrack?.title}</h2>
+                                                    <h3>{currentTrack?.album} ⚬ {currentTrack?.artist}</h3>
+                                                </div>
+                                            ) : null}
                                         </div>
                                         <div id="Body">
                                             <div id='Controls'>
@@ -241,7 +243,15 @@ const Dashboard = () => {
                                                 />
                                                 <button><IconPlayerTrackNextFilled /></button>
                                             </div>
-                                            <ProgressBar progress={progress} duration={currentTrack.duration} />
+                                            {progress !== null && currentTrack?.duration ? (
+                                                <ProgressBar progress={progress} duration={currentTrack.duration} />
+                                            ) :
+                                                <div id='Progress'>
+                                                    <span className='vol-control'>0:00</span>
+                                                    <input type='range' min={0} max={100} value={0} readOnly step={1} />
+                                                    <span className='vol-control'>0:00</span>
+                                                </div>
+                                            }
                                         </div>
                                     </>
                                 ) : (
