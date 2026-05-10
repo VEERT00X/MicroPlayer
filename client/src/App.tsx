@@ -27,6 +27,7 @@ const App = () => {
     return (
       <div id="App">
         <Login />
+        <Footer />
       </div>
     );
   }
