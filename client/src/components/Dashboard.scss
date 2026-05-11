@@ -167,6 +167,15 @@
                         height: 100%;
                     }
                 }
+
+                .tba{
+                    opacity: 0.25;
+                    cursor: default;
+
+                    &:hover{
+                        color: whitesmoke;
+                    }
+                }
             }
 
             #Progress{

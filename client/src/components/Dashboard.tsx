@@ -190,7 +190,6 @@ const Dashboard = () => {
     }, [currentTrack]);
 
     const HandleLogOut = async () => {
-        // Clear client-side state immediately
         setCurrentTrack(null);
         setCurrentTrackLoading(true);
         setSearchMode(false);
@@ -273,7 +272,7 @@ const Dashboard = () => {
 
                                         <div id="Body">
                                             <div id='Controls'>
-                                                <button><IconPlayerTrackPrevFilled /></button>
+                                                <button className='tba'><IconPlayerTrackPrevFilled /></button>
 
                                                 <PlayPauseButton
                                                     isPlaying={isPlaying}
@@ -282,7 +281,7 @@ const Dashboard = () => {
                                                     setIsPlaying={setIsPlaying}
                                                 />
 
-                                                <button><IconPlayerTrackNextFilled /></button>
+                                                <button className='tba'><IconPlayerTrackNextFilled /></button>
                                             </div>
 
                                             {currentTrack?.duration ? (
