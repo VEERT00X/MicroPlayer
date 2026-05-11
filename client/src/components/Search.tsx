@@ -92,7 +92,7 @@ const Search = ({ setShow, setCurrentTrack }: SearchProps) => {
                                 <img src={track.album.images[0]?.url} alt='Album Art' />
                                 <div className='Info'>
                                     <h2>{track.name}</h2>
-                                    <h3>{track.artists.map((a: unknown) => (a as { name: string }).name).join(', ')} * {track.album.name}</h3>
+                                    <h3>{track.artists.map((a: unknown) => (a as { name: string }).name).join(', ')} ⚬ {track.album.name}</h3>
                                 </div>
                             </div>
                         ))}

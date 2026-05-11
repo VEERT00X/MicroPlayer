@@ -14,6 +14,7 @@ import {
 } from '@tabler/icons-react';
 
 import { useSpotify } from '../hooks/useSpotify.ts';
+import useDeviceType from "../hooks/useDeviceType.ts";
 import getDominantColor from '../func/getDominatColor.ts';
 import resumeSong from '../func/resumeSong.ts';
 import pauseSong from '../func/pauseSong.ts';
@@ -96,6 +97,8 @@ const Dashboard = () => {
 
     // Progress bar logic
     const [progress, setProgress] = useState(0);
+
+    const deviceType = useDeviceType();
 
     useEffect(() => {
         if (isPlaying && currentTrack) {
@@ -244,18 +247,18 @@ const Dashboard = () => {
                             {!settingsShow && (
                                 <>
                                     <div id='top-header'>
-                                        <div className='left'>
-                                            <button onClick={() => setSettingsShow(true)}>
-                                                <IconSettings />
-                                            </button>
-                                        </div>
-
-                                        <VolumeSlider />
-
-                                        <div className='right'>
-                                            <button onClick={() => setSearchMode(true)}>
-                                                <IconSearch />
-                                            </button>
+                                        <div id='top-header-content'>
+                                            <div className='left'>
+                                                <button onClick={() => setSettingsShow(true)}>
+                                                    <IconSettings />
+                                                </button>
+                                            </div>
+                                            <VolumeSlider />
+                                            <div className='right'>
+                                                <button onClick={() => setSearchMode(true)}>
+                                                    <IconSearch />
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -265,7 +268,15 @@ const Dashboard = () => {
                                             <div id='Info'>
                                                 <h2>{currentTrack?.title}</h2>
                                                 <h3>
-                                                    {currentTrack?.album} ⚬ {currentTrack?.artist}
+                                                    {deviceType === 'mobile' ? (
+                                                        <>
+                                                            {currentTrack?.artist}
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            {currentTrack?.album} ⚬ {currentTrack?.artist}
+                                                        </>
+                                                    )}
                                                 </h3>
                                             </div>
                                         </div>

@@ -147,3 +147,36 @@
         }
     }
 }
+
+@media screen and (max-width: 660px) {
+    #settings-container {
+        #settings{
+            width: 80vw;
+            min-width: unset;
+
+            #account-info{
+                width: 95%;
+            }
+
+            #account-details{
+                flex-direction: row;
+
+                gap: 1vh;
+                .left{
+                    img{
+                        width: 80px;
+                        height: 80px;
+                    }
+                }
+                .right{
+                    gap: 0.5vh;
+                    .logout-button{
+                        padding: 0.5vh 0.5vw;
+                        font-size: 12px;
+                        align-self: flex-end;
+                    }
+                }
+            }
+        }
+    }
+}
