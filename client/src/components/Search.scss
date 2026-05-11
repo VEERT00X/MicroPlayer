@@ -63,21 +63,16 @@
     }
 
     #Search-Results{
-        margin: 1vh 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
+        margin: 0.25vh 0;
         height: 100%;
         width: 100%;
         overflow-y: auto;
         overflow-x: hidden;
-
         padding: 0 0.15vw;
-
         scroll-behavior: smooth;
         scrollbar-color: rgba(255, 255, 255, 0.5) transparent;
         scrollbar-width: thin;
+        padding-right: 1vw;
 
         .Search-Result{
             display: flex;
@@ -87,6 +82,7 @@
             padding: 10px;
             border-radius: 10px;
             cursor: pointer;
+            margin-bottom: 0.5vh;
 
             &:hover{
                 background: rgba(255, 255, 255, 0.15);
@@ -112,6 +108,44 @@
                 margin-right: 10px;
             }
 
+        }
+    }
+}
+
+@media screen and (max-width : 660px) {
+    #Search-Container{
+        #Search-Header{
+            width: 80%;
+            padding: 0 0.5vw;
+            input{
+                width: 80%;
+            }
+        }
+        #Search-Results-Container{
+            width: 90%;
+            .Search-Result{
+                width: 100%;
+                .Info{
+                    width: 80%;
+                }
+
+                h2{
+                    font-size: 16px;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+                h3{
+                    font-size: 12px;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+                img{
+                    width: 40px;
+                    height: 40px;
+                }
+            }
         }
     }
 }

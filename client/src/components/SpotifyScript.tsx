@@ -28,7 +28,6 @@ const SpotifyScript = ({ setplayer }: any) => {
         if (!token) return;
         if (playerCreated.current) return;
 
-        // @ts-expect-error - Spotify SDK adds this to the window object
         window.onSpotifyWebPlaybackSDKReady = () => {
             if (playerCreated.current) return;
 

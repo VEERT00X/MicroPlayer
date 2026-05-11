@@ -74,3 +74,34 @@
     }
 
 }
+
+@media screen and (max-width: 1000px){
+    #footer{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        .left{
+            display: none !important;
+            width: 0 !important;
+        }
+        .right{
+            padding: 0 1.5vw;
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            opacity: 1 !important;
+            color: rgba(255, 255, 255, 0.75) !important;
+
+            .hide-on-mobile{
+                display: none !important;
+            }
+
+            a{
+                color: rgba(255, 255, 255, 1) !important;
+            }
+        }
+    }
+    
+}
