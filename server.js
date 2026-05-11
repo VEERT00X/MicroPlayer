@@ -72,12 +72,16 @@ app.get("/api/callback", async (req, res) => {
       httpOnly: true,
       secure: SECURE,
       sameSite: SECURE ? "none" : "lax",
+      maxAge,
+      path: "/",
     });
 
     res.cookie("spotify_refresh_token", data.refresh_token, {
+      maxAge: 30 * 24 * 60 * 60 * 1000,
       httpOnly: true,
       secure: SECURE,
       sameSite: SECURE ? "none" : "lax",
+      path: "/",
     });
 
     res.cookie("spotify_token_expiry", Date.now() + maxAge, {

@@ -1,5 +1,5 @@
 import './Dashboard.scss';
-import { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { AuthToken, Settings } from '../App.tsx';
 
 import Search from './Search.tsx';
@@ -10,9 +10,11 @@ import useFavicon from '../hooks/setFavicon.ts';
 import {
     IconSettings,
     IconSearch, IconPlayerTrackNextFilled, IconPlayerTrackPrevFilled, IconPlayerPlayFilled, IconPlayerPauseFilled,
-    IconLoader2, 
+    IconLoader2,
 } from '@tabler/icons-react';
 
+import { useSpotify } from '../hooks/useSpotify.ts';
+import useDeviceType from "../hooks/useDeviceType.ts";
 import getDominantColor from '../func/getDominatColor.ts';
 import resumeSong from '../func/resumeSong.ts';
 import pauseSong from '../func/pauseSong.ts';
@@ -30,31 +32,46 @@ interface PlayPauseButtonProps {
     setIsPlaying: (isPlaying: boolean) => void;
 }
 const PlayPauseButton = ({ isPlaying, onPlay, onPause, setIsPlaying }: PlayPauseButtonProps) => {
-    const handleClick = ({func } : {func: () => void}) => {
+    const handleClick = ({ func }: { func: () => void }) => {
         setIsPlaying(!isPlaying);
         func();
     }
 
     return (
-        <button onClick={isPlaying ? () => handleClick({func: onPause}) : () => handleClick({func: onPlay})}>
+        <button onClick={isPlaying ? () => handleClick({ func: onPause }) : () => handleClick({ func: onPlay })}>
             {isPlaying ? <IconPlayerPauseFilled /> : <IconPlayerPlayFilled />}
         </button>
     );
 };
 
-
-
 interface ProgressBarProps {
     progress: number;
+    setProgress: React.Dispatch<React.SetStateAction<number>>;
     duration: number;
 }
-const ProgressBar = ({ progress, duration }: ProgressBarProps) => {
+const ProgressBar = ({ progress, setProgress, duration }: ProgressBarProps) => {
     const progressPercent = (progress / duration) * 100;
-    
+    const token = useContext(AuthToken);
+
+    const onClick = (e: React.MouseEvent<HTMLInputElement>) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const newProgressPercent = clickX / rect.width;
+        const newProgress = newProgressPercent * duration;
+
+        setProgress(newProgress);
+        fetch(`https://api.spotify.com/v1/me/player/seek?position_ms=${Math.floor(newProgress)}`, {
+            method: 'PUT',
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        }).catch(err => console.error("Error seeking song:", err));
+    };
+
     return (
         <div id='Progress'>
             <span className='vol-control'>{formatTime(progress)}</span>
-            <input type='range' min={0} max={100} value={progressPercent} readOnly  step={1}/>
+            <input type='range' min={0} max={100} value={progressPercent} readOnly step={1} onClick={onClick} />
             <span className='vol-control'>{formatTime(duration)}</span>
         </div>
     );
@@ -65,9 +82,12 @@ const Dashboard = () => {
     const [searchMode, setSearchMode] = useState(false);
     const [currentTrack, setCurrentTrack] = useState<CurrentTrack | null>(null);
     const [currentTrackLoading, setCurrentTrackLoading] = useState(true);
-    
+
     const [bgColor, setBgColor] = useState<string>('#000');
 
+    const { loading } = useSpotify(token);
+
+    const isAppLoading = loading || currentTrackLoading;
 
     // Settings
     const [settingsShow, setSettingsShow] = useState(false);
@@ -78,7 +98,9 @@ const Dashboard = () => {
     // Progress bar logic
     const [progress, setProgress] = useState(0);
 
-    useEffect(() => { 
+    const deviceType = useDeviceType();
+
+    useEffect(() => {
         if (isPlaying && currentTrack) {
             const interval = setInterval(() => {
                 setProgress(prev => {
@@ -116,7 +138,7 @@ const Dashboard = () => {
                         Authorization: `Bearer ${token}`,
                     },
                 });
-                
+
                 if (res.status === 204) {
                     setCurrentTrack(null);
                     return;
@@ -161,7 +183,7 @@ const Dashboard = () => {
         const interval = setInterval(fetchCurrentTrack, CURRENT_TRACK_POLL_INTERVAL);
         return () => clearInterval(interval);
     }, [token]);
-    
+
     useEffect(() => {
         if (currentTrack) {
             document.title = `${currentTrack.title} - ${currentTrack.artist}`;
@@ -171,7 +193,6 @@ const Dashboard = () => {
     }, [currentTrack]);
 
     const HandleLogOut = async () => {
-        // Clear client-side state immediately
         setCurrentTrack(null);
         setCurrentTrackLoading(true);
         setSearchMode(false);
@@ -182,7 +203,7 @@ const Dashboard = () => {
                 method: "GET",
                 credentials: "include",
             });
-            
+
             if (!res.ok) {
                 throw new Error(`Logout failed: ${res.status} ${res.statusText}`);
             }
@@ -192,7 +213,7 @@ const Dashboard = () => {
         catch (err) {
             console.error("Error during logout:", err);
         }
-        
+
     };
 
     useFavicon(currentTrack?.albumArtUrl || '/favicon.svg');
@@ -200,75 +221,104 @@ const Dashboard = () => {
     return (
         <div id='Dashboard-Container'>
             <div id='Background' style={{ backgroundColor: bgColor }} />
+
             {showImageBackground && currentTrack?.albumArtUrl && (
                 <div id='Overlay' style={{ backgroundImage: `url(${currentTrack?.albumArtUrl})` }} />
             )}
-            {searchMode ? (
-                <Search setShow={setSearchMode} setCurrentTrack={setCurrentTrack} />
-            ) : (<>
-                    <SettingsComponent HandleLogOut={HandleLogOut} show={settingsShow} setShow={setSettingsShow} />
-                    {!settingsShow && (
+
+            {isAppLoading || !currentTrack ? (
+                <div id='Dashboard' className='loading'>
+                    <div id='Loading'>
+                        <IconLoader2 className='spinner' />
+                    </div>
+                </div>
+            ) : (
+                <>
+                    {searchMode ? (
+                        <Search setShow={setSearchMode} setCurrentTrack={setCurrentTrack} />
+                    ) : (
                         <>
-                            {!currentTrackLoading && (
-                                <div id='top-header'>
-                                    <div className='left'>
-                                        <button onClick={() => setSettingsShow(true)}><IconSettings /></button>
-                                    </div>
-                                    <VolumeSlider />
-                                    <div className='right'>
-                                        <button onClick={() => setSearchMode(true)}><IconSearch /></button>
-                                    </div>
-                                </div>
-                            )}
-                            <div id='Dashboard' className={currentTrackLoading ? 'loading' : ''}>
-                                {!currentTrackLoading ? (
-                                    <>
-                                        <div id='Header'>
-                                            <img src={currentTrack?.albumArtUrl || '/favicon.svg'} alt='Album Art' />
-                                            {currentTrack?.title && currentTrack?.artist ? (
-                                                <div id='Info'>
-                                                    <h2>{currentTrack?.title}</h2>
-                                                    <h3>{currentTrack?.album} ⚬ {currentTrack?.artist}</h3>
-                                                </div>
-                                            ) : null}
+                            <SettingsComponent
+                                HandleLogOut={HandleLogOut}
+                                show={settingsShow}
+                                setShow={setSettingsShow}
+                            />
+
+                            {!settingsShow && (
+                                <>
+                                    <div id='top-header'>
+                                        <div id='top-header-content'>
+                                            <div className='left'>
+                                                <button onClick={() => setSettingsShow(true)}>
+                                                    <IconSettings />
+                                                </button>
+                                            </div>
+                                            <VolumeSlider />
+                                            <div className='right'>
+                                                <button onClick={() => setSearchMode(true)}>
+                                                    <IconSearch />
+                                                </button>
+                                            </div>
                                         </div>
+                                    </div>
+
+                                    <div id='Dashboard'>
+                                        <div id='Header'>
+                                            <img src={currentTrack?.albumArtUrl} alt='Album Art' />
+                                            <div id='Info'>
+                                                <h2>{currentTrack?.title}</h2>
+                                                <h3>
+                                                    {deviceType === 'mobile' ? (
+                                                        <>
+                                                            {currentTrack?.artist}
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            {currentTrack?.album} ⚬ {currentTrack?.artist}
+                                                        </>
+                                                    )}
+                                                </h3>
+                                            </div>
+                                        </div>
+
                                         <div id="Body">
                                             <div id='Controls'>
-                                                <button><IconPlayerTrackPrevFilled /></button>
+                                                <button className='tba'><IconPlayerTrackPrevFilled /></button>
+
                                                 <PlayPauseButton
                                                     isPlaying={isPlaying}
                                                     onPlay={() => resumeSong(token)}
                                                     onPause={() => pauseSong(token)}
                                                     setIsPlaying={setIsPlaying}
                                                 />
-                                                <button><IconPlayerTrackNextFilled /></button>
+
+                                                <button className='tba'><IconPlayerTrackNextFilled /></button>
                                             </div>
-                                            {progress !== null && currentTrack?.duration ? (
-                                                <ProgressBar progress={progress} duration={currentTrack.duration} />
-                                            ) :
+
+                                            {currentTrack?.duration ? (
+                                                <ProgressBar
+                                                    progress={progress}
+                                                    setProgress={setProgress}
+                                                    duration={currentTrack.duration}
+                                                />
+                                            ) : (
                                                 <div id='Progress'>
                                                     <span className='vol-control'>0:00</span>
-                                                    <input type='range' min={0} max={100} value={0} readOnly step={1} />
+                                                    <input type='range' min={0} max={100} value={0} readOnly />
                                                     <span className='vol-control'>0:00</span>
                                                 </div>
-                                            }
+                                            )}
                                         </div>
-                                    </>
-                                ) : (
-                                    <div id='Loading' >
-                                        <IconLoader2 className='spinner' />
                                     </div>
-                                )}
-                            </div>
+                                </>
+                            )}
                         </>
                     )}
-
                 </>
             )}
         </div>
     );
-    
-}
 
+}
 
 export default Dashboard;   

@@ -8,7 +8,11 @@ type AuthState = {
 
 export const useAuth = (): AuthState => {
     const [token, setToken] = useState<string | null>(null);
-    const [tokenExpiry, setTokenExpiry] = useState<number | null>(null);
+    const [tokenExpiry, setTokenExpiry] = useState<number | null>(
+        document.cookie.split("; ").find((row) => row.startsWith("spotify_token_expiry="))?.split("=")[1]
+            ? parseInt(document.cookie.split("; ").find((row) => row.startsWith("spotify_token_expiry="))!.split("=")[1], 10)
+            : null
+    );
     const [loading, setLoading] = useState(true);
 
     const refreshToken = useCallback(async () => {
