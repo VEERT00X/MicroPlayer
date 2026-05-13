@@ -78,7 +78,7 @@ const SettingsComponent = ({ HandleLogOut, show, setShow }: SettingsComponentPro
                 )}
                 <div id="seperator" />
                 <div id="settings-options">
-                    {Object.entries(settings).map(([key, setting]) => (
+                    {Object.entries(settings ?? {}).map(([key, setting]) => (
                         <div key={key} className="setting-option">
                             <label htmlFor={key}>{setting.label || key}</label>
                             {setting.type === "boolean" ? (

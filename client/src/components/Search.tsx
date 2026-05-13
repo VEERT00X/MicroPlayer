@@ -50,7 +50,7 @@ const Search = ({ setShow, setCurrentTrack }: SearchProps) => {
             artist: track.artists.map((a: unknown) => (a as { name: string }).name).join(', '),
             album: track.album.name,
             duration: track.duration_ms,
-            albumArtUrl: track.album.images[0]?.url || '',
+            albumArtUrl: track.album.images?.[0]?.url || '',
             progress: 0,
             isPlaying: true,
         };
@@ -89,7 +89,7 @@ const Search = ({ setShow, setCurrentTrack }: SearchProps) => {
                                     setCurrentTrack(convertToCurrentTrack(track));
                                 });
                             }}>
-                                <img src={track.album.images[0]?.url} alt='Album Art' />
+                                <img src={track.album.images?.[0]?.url} alt='Album Art' />
                                 <div className='Info'>
                                     <h2>{track.name}</h2>
                                     <h3>{track.artists.map((a: unknown) => (a as { name: string }).name).join(', ')} ⚬ {track.album.name}</h3>

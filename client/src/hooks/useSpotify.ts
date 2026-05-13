@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 
+type SpotifyEventMap = {
+    ready: { device_id: string };
+    not_ready: { device_id: string };
+    initialization_error: { message: string };
+    authentication_error: { message: string };
+    account_error: { message: string };
+    playback_error: { message: string };
+};
+
 type SpotifyPlayer = {
     connect: () => Promise<boolean>;
     disconnect: () => void;
 
-    addListener: (
-        event:
-            | "ready"
-            | "not_ready"
-            | "initialization_error"
-            | "authentication_error"
-            | "account_error"
-            | "playback_error",
-        callback: (data: unknown) => void
+    addListener: <T extends keyof SpotifyEventMap>(
+        event: T,
+        callback: (data: SpotifyEventMap[T]) => void
     ) => boolean;
 };
 

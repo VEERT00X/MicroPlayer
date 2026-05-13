@@ -92,7 +92,7 @@ const Dashboard = () => {
     // Settings
     const [settingsShow, setSettingsShow] = useState(false);
     const settings = useContext(Settings);
-    const showImageBackground = settings["show-image-background"]?.value as boolean || false;
+    const showImageBackground = settings && settings["show-image-background"] ? settings["show-image-background"].value : false;
     const [isPlaying, setIsPlaying] = useState(false);
 
     // Progress bar logic
@@ -285,12 +285,14 @@ const Dashboard = () => {
                                             <div id='Controls'>
                                                 <button className='tba'><IconPlayerTrackPrevFilled /></button>
 
-                                                <PlayPauseButton
-                                                    isPlaying={isPlaying}
-                                                    onPlay={() => resumeSong(token)}
-                                                    onPause={() => pauseSong(token)}
-                                                    setIsPlaying={setIsPlaying}
-                                                />
+                                                {token && (
+                                                    <PlayPauseButton
+                                                        isPlaying={isPlaying}
+                                                        onPlay={() => resumeSong(token)}
+                                                        onPause={() => pauseSong(token)}
+                                                        setIsPlaying={setIsPlaying}
+                                                    />
+                                                )}
 
                                                 <button className='tba'><IconPlayerTrackNextFilled /></button>
                                             </div>
