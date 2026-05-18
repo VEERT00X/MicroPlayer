@@ -1,12 +1,17 @@
-import express, { application } from "express";
+import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import path from "path";
+import { fileURLToPath } from "url";
 
 dotenv.config();
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const SP_CLIENT_ID = process.env.SP_CLIENT_ID;
 const SP_CLIENT_SECRET = process.env.SP_CLIENT_SECRET;
@@ -41,9 +46,7 @@ app.get("/api/login", (req, res) => {
 app.get("/api/callback", async (req, res) => {
   const code = req.query.code;
 
-  if (!code) {
-    return res.status(400).send("Missing authorization code");
-  }
+  if (!code) return res.status(400).send("Missing authorization code");
 
   try {
     const response = await fetch("https://accounts.spotify.com/api/token", {
@@ -52,7 +55,9 @@ app.get("/api/callback", async (req, res) => {
         "Content-Type": "application/x-www-form-urlencoded",
         Authorization:
           "Basic " +
-          Buffer.from(SP_CLIENT_ID + ":" + SP_CLIENT_SECRET).toString("base64"),
+          Buffer.from(
+            SP_CLIENT_ID + ":" + SP_CLIENT_SECRET
+          ).toString("base64"),
       },
       body: new URLSearchParams({
         grant_type: "authorization_code",
@@ -64,9 +69,7 @@ app.get("/api/callback", async (req, res) => {
     const data = await response.json();
     const maxAge = data.expires_in * 1000;
 
-    if (!data.access_token) {
-      return res.status(500).json(data);
-    }
+    if (!data.access_token) return res.status(500).json(data);
 
     res.cookie("spotify_access_token", data.access_token, {
       httpOnly: true,
@@ -77,10 +80,10 @@ app.get("/api/callback", async (req, res) => {
     });
 
     res.cookie("spotify_refresh_token", data.refresh_token, {
-      maxAge: 30 * 24 * 60 * 60 * 1000,
       httpOnly: true,
       secure: SECURE,
       sameSite: SECURE ? "none" : "lax",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
       path: "/",
     });
 
@@ -93,7 +96,7 @@ app.get("/api/callback", async (req, res) => {
     });
 
     return res.redirect(ROOT_URL);
-  } catch (err) {
+  } catch {
     return res.status(500).send("Auth failed");
   }
 });
@@ -102,23 +105,21 @@ app.get("/api/auth/me", (req, res) => {
   const token = req.cookies.spotify_access_token;
   const expiry = req.cookies.spotify_token_expiry;
 
-  if (!token) {
-    return res.status(401).json({ authenticated: false });
-  }
+  if (!token) return res.status(401).json({ authenticated: false });
 
   return res.json({
     authenticated: true,
     access_token: token,
-    expires_in: expiry ? Math.max(0, Math.floor((Number(expiry) - Date.now()) / 1000)) : 3600,
+    expires_in: expiry
+      ? Math.max(0, Math.floor((Number(expiry) - Date.now()) / 1000))
+      : 3600,
   });
 });
 
 app.get("/api/auth/refresh", async (req, res) => {
   const refreshToken = req.cookies.spotify_refresh_token;
 
-  if (!refreshToken) {
-    return res.status(401).json({ error: "No refresh token" });
-  }
+  if (!refreshToken) return res.status(401).json({ error: "No refresh token" });
 
   try {
     const response = await fetch("https://accounts.spotify.com/api/token", {
@@ -127,7 +128,9 @@ app.get("/api/auth/refresh", async (req, res) => {
         "Content-Type": "application/x-www-form-urlencoded",
         Authorization:
           "Basic " +
-          Buffer.from(SP_CLIENT_ID + ":" + SP_CLIENT_SECRET).toString("base64"),
+          Buffer.from(
+            SP_CLIENT_ID + ":" + SP_CLIENT_SECRET
+          ).toString("base64"),
       },
       body: new URLSearchParams({
         grant_type: "refresh_token",
@@ -139,17 +142,16 @@ app.get("/api/auth/refresh", async (req, res) => {
     const maxAge = data.expires_in * 1000;
     const expiry = Date.now() + maxAge;
 
-    if (!data.access_token) {
-      return res.status(500).json(data);
-    }
+    if (!data.access_token) return res.status(500).json(data);
 
     res.cookie("spotify_access_token", data.access_token, {
       httpOnly: true,
       secure: SECURE,
       sameSite: SECURE ? "none" : "lax",
+      path: "/",
     });
 
-      res.cookie("spotify_token_expiry", expiry, {
+    res.cookie("spotify_token_expiry", expiry, {
       httpOnly: true,
       secure: SECURE,
       sameSite: SECURE ? "none" : "lax",
@@ -161,11 +163,9 @@ app.get("/api/auth/refresh", async (req, res) => {
       access_token: data.access_token,
       expires_in: data.expires_in || 3600,
     });
-  }
-  catch (err) {
+  } catch {
     return res.status(500).json({ error: "Failed to refresh token" });
   }
-
 });
 
 app.get("/api/logout", (req, res) => {
@@ -185,16 +185,13 @@ app.get("/api/logout", (req, res) => {
 
 const hideEmail = (email) => {
   const [localPart, domain] = email.split("@");
-  const hiddenLocal = localPart[0] + "****" + localPart.slice(-1);
-  return hiddenLocal + "@" + domain;
-}
+  return localPart[0] + "****" + localPart.slice(-1) + "@" + domain;
+};
 
 app.get("/api/account", async (req, res) => {
   const token = req.cookies.spotify_access_token;
 
-  if (!token) {
-    return res.status(401).json({ error: "Not authenticated" });
-  }
+  if (!token) return res.status(401).json({ error: "Not authenticated" });
 
   try {
     const response = await fetch("https://api.spotify.com/v1/me", {
@@ -205,24 +202,18 @@ app.get("/api/account", async (req, res) => {
 
     const data = await response.json();
 
-    if(response.status === 401) {
+    if (response.status === 401)
       return res.status(401).json({ error: "Token expired" });
-    }
 
-    if (response.status !== 200) {
+    if (response.status !== 200)
       return res.status(response.status).json(data);
-    }
 
-    const returnData = {
+    return res.json({
       display_name: data.display_name || "Unknown",
-      profilePicture: data.images && data.images.length > 0 ? data.images[0].url : null,
+      profilePicture: data.images?.[0]?.url || null,
       email: data.email ? hideEmail(data.email) : "Not provided",
-    };
-
-    return res.json(returnData);
-
-  }
-  catch (err) {
+    });
+  } catch {
     return res.status(500).json({ error: "Failed to fetch account" });
   }
 });
@@ -231,40 +222,38 @@ app.post("/api/spotify/setVolume", (req, res) => {
   const token = req.cookies.spotify_access_token;
   const { volume } = req.body;
 
-  if (!token) {
-    return res.status(401).json({ error: "Not authenticated" });
-  }
+  if (!token) return res.status(401).json({ error: "Not authenticated" });
 
-  if (typeof volume !== "number" || volume < 0 || volume > 100) {
+  if (typeof volume !== "number" || volume < 0 || volume > 100)
     return res.status(400).json({ error: "Invalid volume value" });
-  }
 
-  fetch("https://api.spotify.com/v1/me/player/volume?volume_percent=" + volume, {
-    method: "PUT",
-    headers: {
-      Authorization: "Bearer " + token,
-    },
-  })
-    .then(response => {
-      if (response.status === 204) {
+  fetch(
+    "https://api.spotify.com/v1/me/player/volume?volume_percent=" + volume,
+    {
+      method: "PUT",
+      headers: {
+        Authorization: "Bearer " + token,
+      },
+    }
+  )
+    .then((response) => {
+      if (response.status === 204)
         return res.json({ success: true });
-      } else {
-        return response.json().then(data => {
-          res.status(response.status).json(data);
-        });
-      }
+
+      return response.json().then((data) => {
+        res.status(response.status).json(data);
+      });
     })
-    .catch(err => {
+    .catch(() => {
       res.status(500).json({ error: "Failed to set volume" });
     });
-
 });
 
 if (process.env.NODE_ENV === "production") {
-  app.use(express.static("client/build"));
-  
-  app.get("*", (req, res) => {
-    res.sendFile(path.resolve(__dirname, "client", "build", "index.html"));
+  app.use(express.static(path.join(__dirname, "client", "dist")));
+
+  app.get(/.*/, (req, res) => {
+    res.sendFile(path.join(__dirname, "client", "dist", "index.html"));
   });
 }
 

@@ -46,7 +46,6 @@ const SpotifyScript = ({ setplayer }: any) => {
             player.addListener("playback_error", console.error);
 
             player.addListener("ready", async ({ device_id }: { device_id: string }) => {
-                console.log("Device ID:", device_id);
 
                 try {
                     // Step 1: Transfer playback to Web Player

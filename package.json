@@ -6,9 +6,16 @@
   "scripts": {
     "frontend": "cd client && npm run dev",
     "backend": "nodemon server.js",
-    "dev": "concurrently \"npm run backend\" \"npm run frontend\""
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
+    "build": "cd client && npm run build",
+    "start": "node server.js"
   },
-  "keywords": ["Spotify", "Music Player", "Express.js", "Node.js"],
+  "keywords": [
+    "Spotify",
+    "Music Player",
+    "Express.js",
+    "Node.js"
+  ],
   "author": "@VEERT00X",
   "repository": {
     "type": "git",
@@ -20,7 +27,7 @@
     "concurrently": "^9.2.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
-    "dotenv": "^17.4.1",
+    "dotenv": "^17.4.2",
     "express": "^5.2.1"
   },
   "devDependencies": {

@@ -163,12 +163,6 @@ const Dashboard = () => {
                     });
                     setIsPlaying(data.is_playing);
                     setProgress(data.progress_ms);
-
-                    console.log("Fetched current track:", {
-                        title: track.name,
-                        artist: track.artists.map((a: unknown) => (a as { name: string }).name).join(', '),
-                        album: track.album.name,
-                    });
                 } else {
                     setCurrentTrack(null);
                 }
@@ -226,7 +220,7 @@ const Dashboard = () => {
                 <div id='Overlay' style={{ backgroundImage: `url(${currentTrack?.albumArtUrl})` }} />
             )}
 
-            {isAppLoading || !currentTrack ? (
+            {!currentTrack ? (
                 <div id='Dashboard' className='loading'>
                     <div id='Loading'>
                         <IconLoader2 className='spinner' />

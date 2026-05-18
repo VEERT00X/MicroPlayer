@@ -113,15 +113,11 @@ export const useSpotify = (
                 });
 
                 spotifyPlayer.addListener("ready", ({ device_id }: { device_id: string }) => {
-                    console.log("Spotify ready:", device_id);
-
                     setReady(true);
                     setDeviceId(device_id);
                 });
 
-                spotifyPlayer.addListener("not_ready", ({ device_id }: { device_id: string }) => {
-                    console.log("Spotify offline:", device_id);
-
+                spotifyPlayer.addListener("not_ready", () => {
                     setReady(false);
                 });
 

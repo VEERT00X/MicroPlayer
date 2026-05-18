@@ -23,7 +23,6 @@ const searchForSongs = async (query: string, token: string) => {
         }
 
         const data = await res.json();
-        console.log("Search results:", data);
         return data.tracks.items;
     }
     catch (err) {
