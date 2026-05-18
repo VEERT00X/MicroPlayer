@@ -11,6 +11,9 @@ const Login = () => {
                 <IconBrandSpotifyFilled />
                 Login with Spotify
             </a>
+            <span className='info'>
+                This web app uses cookies by logging in you aceept the <a href="/Terms-of-service.txt">Terms of Service</a> and the <a href="/Privacy-policy.txt">Privacy Policy</a>.
+            </span>
         </div>
     )
 }

@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.scss'
 import App from './App.tsx'
 
-const Version = "1.0.0-RC1";
+const Version = "1.0.0";
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
