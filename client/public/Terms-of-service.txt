@@ -1,0 +1,38 @@
+Terms of Service
+
+Last updated: 18 May 2026
+
+1. Overview  
+MicroPlayer is an open-source web application developed by @VEERT00X that provides an alternative interface for Spotify playback using the Spotify Web Playback API. The Service is not affiliated with, endorsed by, or associated with Spotify AB.
+
+2. Open Source Notice
+MicroPlayer is open-source software. You may view, modify, and distribute the source code in accordance with its applicable open-source license as specified in the repository. The Service is provided for educational and personal project use.
+These Terms of Service only govern the use of the MicroPlayer web application distributed by @VEERT00X. If you choose to self-host the application using the open-source code, you are responsible for managing your own instance and ensuring compliance with Spotify’s Terms of Service and Developer Policies as well as local laws.
+The developer of MicroPlayer is not liable for any issues arising from self-hosted instances or modifications to the code. 
+
+3. Third-Party Services  
+MicroPlayer relies on Spotify services for authentication, playback, and DRM-protected streaming. These services are governed by Spotify’s own terms and policies. MicroPlayer does not control or assume responsibility for third-party services.
+
+4. User Requirements  
+To use MicroPlayer, you must have a valid Spotify account and comply with Spotify’s Terms of Service and Developer Policies. You are responsible for ensuring your use of the Service complies with applicable laws.
+
+5. Acceptable Use  
+You agree not to misuse the Service, including but not limited to attempting to disrupt Spotify services or MicroPlayer functionality, bypassing security or DRM protections, using the Service for unlawful purposes, or using automated systems such as bots or scrapers without authorization.
+
+6. No Warranty  
+The Service is provided “as is” and “as available” without warranties of any kind. We do not guarantee uninterrupted operation, availability, or compatibility with Spotify services.
+
+7. Limitation of Liability  
+To the maximum extent permitted by law, the developer of MicroPlayer shall not be liable for any damages or losses arising from the use or inability to use the Service, including issues caused by Spotify or other third-party services.
+
+8. Intellectual Property  
+Spotify trademarks, branding, and content belong to Spotify AB. MicroPlayer code and interface remain the property of @VEERT00X unless otherwise specified under the project’s open-source license. Users may use the code according to that license.
+
+9. Termination  
+We reserve the right to restrict or discontinue access to the Service at any time for legal, security, or operational reasons.
+
+10. Changes to These Terms  
+These Terms may be updated from time to time. Continued use of the Service after changes are posted constitutes acceptance of the updated Terms.
+
+11. Contact
+Email: contact@veert00x.com please include "MicroPlayer Terms of Service" in the subject line for any inquiries related to these Terms.

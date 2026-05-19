@@ -1,0 +1,24 @@
+Cookie Policy
+
+Last updated: 18 May 2026
+
+MicroPlayer uses only strictly necessary cookies required for the operation and security of the Service.
+
+These cookies are used exclusively for:
+- User authentication and login sessions
+- Maintaining secure playback functionality
+- Enabling Spotify Web Playback API features
+- DRM-protected media playback provided by Spotify
+
+MicroPlayer does not use cookies for:
+- Analytics
+- Advertising
+- Tracking
+- Profiling
+- Marketing purposes
+
+Certain cookies may be set by third-party Spotify services used for authentication and playback functionality. These cookies are controlled by Spotify and are subject to Spotify’s own privacy and cookie policies.
+
+Under the General Data Protection Regulation (GDPR), strictly necessary cookies may be used without prior consent where they are essential for providing the requested service.
+
+By using MicroPlayer, you acknowledge the use of strictly necessary cookies required for the functionality of the Service.

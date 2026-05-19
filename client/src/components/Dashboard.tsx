@@ -13,7 +13,6 @@ import {
     IconLoader2,
 } from '@tabler/icons-react';
 
-import { useSpotify } from '../hooks/useSpotify.ts';
 import useDeviceType from "../hooks/useDeviceType.ts";
 import getDominantColor from '../func/getDominatColor.ts';
 import resumeSong from '../func/resumeSong.ts';
@@ -81,13 +80,8 @@ const Dashboard = () => {
     const token = useContext(AuthToken);
     const [searchMode, setSearchMode] = useState(false);
     const [currentTrack, setCurrentTrack] = useState<CurrentTrack | null>(null);
-    const [currentTrackLoading, setCurrentTrackLoading] = useState(true);
 
     const [bgColor, setBgColor] = useState<string>('#000');
-
-    const { loading } = useSpotify(token);
-
-    const isAppLoading = loading || currentTrackLoading;
 
     // Settings
     const [settingsShow, setSettingsShow] = useState(false);
@@ -163,20 +157,12 @@ const Dashboard = () => {
                     });
                     setIsPlaying(data.is_playing);
                     setProgress(data.progress_ms);
-
-                    console.log("Fetched current track:", {
-                        title: track.name,
-                        artist: track.artists.map((a: unknown) => (a as { name: string }).name).join(', '),
-                        album: track.album.name,
-                    });
                 } else {
                     setCurrentTrack(null);
                 }
             } catch (err) {
                 console.error("Error fetching current track:", err);
                 setCurrentTrack(null);
-            } finally {
-                setCurrentTrackLoading(false);
             }
         };
         fetchCurrentTrack();
@@ -194,7 +180,6 @@ const Dashboard = () => {
 
     const HandleLogOut = async () => {
         setCurrentTrack(null);
-        setCurrentTrackLoading(true);
         setSearchMode(false);
         setSettingsShow(false);
 
@@ -226,7 +211,7 @@ const Dashboard = () => {
                 <div id='Overlay' style={{ backgroundImage: `url(${currentTrack?.albumArtUrl})` }} />
             )}
 
-            {isAppLoading || !currentTrack ? (
+            {!currentTrack ? (
                 <div id='Dashboard' className='loading'>
                     <div id='Loading'>
                         <IconLoader2 className='spinner' />
